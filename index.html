@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Retro LD Cloud Phone Terminal</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+        :root {
+            --bg-color: #121214;
+            --terminal-yellow: #ffcc00;
+            --retro-blue: #00e5ff;
+            --retro-pink: #ff007f;
+            --panel-bg: #1c1c22;
+            --border-style: 4px solid #ffcc00;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'VT323', monospace;
+            letter-spacing: 1px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: #ffffff;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-center: center;
+            align-items: center;
+            min-height: 100vh;
+            background-image: linear-gradient(rgba(18, 18, 20, 0.9), rgba(18, 18, 20, 0.9)), 
+                              repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 204, 0, 0.03) 2px, rgba(255, 204, 0, 0.03) 4px);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--panel-bg);
+            border: var(--border-style);
+            box-shadow: 0 0 20px rgba(255, 204, 0, 0.3);
+            padding: 15px;
+            border-radius: 12px;
+            position: relative;
+        }
+
+        /* Header Accent */
+        .retro-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--terminal-yellow);
+            margin: 0 0 10px 0;
+            text-transform: uppercase;
+            text-shadow: 3px 3px 0px var(--retro-pink);
+        }
+
+        .tagline {
+            text-align: center;
+            font-size: 1.1rem;
+            color: #aaa;
+            margin-bottom: 20px;
+            border-bottom: 2px dashed var(--terminal-yellow);
+            padding-bottom: 10px;
+        }
+
+        /* Profile & Currency Area */
+        .user-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .wallet-card {
+            border: 2px solid #555;
+            padding: 10px;
+            border-radius: 6px;
+            background: #25252d;
+            text-align: center;
+        }
+
+        .wallet-card.ldcoin { border-color: var(--terminal-yellow); }
+        .wallet-card.points { border-color: var(--retro-blue); }
+
+        .label { font-size: 1.2rem; color: #bbb; display: block; }
+        .value { font-size: 2rem; font-weight: bold; display: block; margin: 5px 0; }
+        .value.yellow { color: var(--terminal-yellow); }
+        .value.blue { color: var(--retro-blue); }
+
+        .btn-retro {
+            background: #111;
+            color: #fff;
+            border: 2px solid #fff;
+            padding: 3px 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+        }
+        .btn-retro:hover {
+            background: var(--terminal-yellow);
+            color: #000;
+            border-color: #000;
+        }
+
+        /* Section Headings */
+        .section-header {
+            font-size: 1.4rem;
+            color: var(--retro-pink);
+            margin: 15px 0 10px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Cloud Phone Items */
+        .cloud-phone-panel {
+            background: #15151a;
+            border: 2px solid #444;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .device-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .device-box {
+            border: 2px dashed #666;
+            padding: 15px;
+            text-align: center;
+            border-radius: 6px;
+            background: #1c1c22;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .device-box.active {
+            border-color: var(--retro-blue);
+            background: #15222e;
+        }
+
+        .device-box .badge {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            background: var(--retro-pink);
+            color: #fff;
+            font-size: 0.8rem;
+            padding: 1px 4px;
+        }
+
+        /* Plans & Hardware Specs Matrix */
+        .specs-matrix {
+            background: #111;
+            border: 2px solid #444;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .matrix-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            border-bottom: 2px solid #444;
+        }
+
+        .matrix-tab {
+            padding: 8px;
+            text-align: center;
+            background: #222;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        .matrix-tab.active {
+            background: var(--terminal-yellow);
+            color: #000;
+            font-weight: bold;
+        }
+
+        .matrix-body {
+            padding: 12px;
+        }
+
+        .matrix-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            border-bottom: 1px dashed #333;
+            font-size: 1.2rem;
+        }
+        .matrix-row:last-child { border-bottom: none; }
+
+        .price-tag {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 1.4rem;
+            color: var(--terminal-yellow);
+        }
+
+        /* Virtual Screen Emulator Space */
+        .emulator-screen {
+            height: 150px;
+            background: #000;
+            border: 3px double var(--retro-blue);
+            border-radius: 6px;
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--retro-blue);
+            font-size: 1.3rem;
+            text-align: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .game-icon-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .game-icon {
+            width: 40px;
+            height: 40px;
+            background: #222;
+            border: 1px solid #777;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .game-icon:hover {
+            border-color: var(--retro-pink);
+            background: #331222;
+        }
+
+        .blink {
+            animation: blinker 1.5s linear infinite;
+        }
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 class="retro-title">LD CLOUD PHONE</h1>
+    <div class="tagline">24/7 Virtual Hardware Emulator • No Local Power Used</div>
+
+    <!-- User Wallet/Status Interface -->
+    <div class="user-dashboard">
+        <div class="wallet-card ldcoin">
+            <span class="label">LDCoin Balance</span>
+            <span class="value yellow" id="coin-balance">90,000</span>
+            <button class="btn-retro" onclick="topUp()">TOP UP</button>
+        </div>
+        <div class="wallet-card points">
+            <span class="label">Points Pool</span>
+            <span class="value blue" id="points-balance">1,200</span>
+            <button class="btn-retro" onclick="claimPoints()">EARN MORE</button>
+        </div>
+    </div>
+
+    <!-- Active Cloud Phone Subsystem -->
+    <div class="section-header">
+        <span>⚡ MY VIRTUAL DEVICES</span>
+        <span style="font-size: 1rem; color: #888;">24/7 Continuous Cloud Hosting</span>
+    </div>
+    
+    <div class="cloud-phone-panel">
+        <div class="device-grid">
+            <div class="device-box active" onclick="selectDevice('Free Trial')">
+                <div class="badge">FREE</div>
+                <div style="font-size: 1.5rem; color: var(--retro-blue);">15 Min</div>
+                <div style="font-size: 0.9rem; margin-top: 5px; color:#aaa;">Instance #1 Active</div>
+            </div>
+            <div class="device-box" id="buy-device-slot" onclick="deployNewDevice()">
+                <div style="font-size: 2.2rem; color: #666; margin-top:5px;">+</div>
+                <div style="font-size: 1rem; color: #888;">Deploy Cloud Unit</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Subscription Allocation Matrices (From Screenshot Specs) -->
+    <div class="section-header">
+        <span>⚙️ HARDWARE SUBSCRIPTION ALLOCATION</span>
+    </div>
+
+    <div class="specs-matrix">
+        <div class="matrix-tabs">
+            <div class="matrix-tab active" id="tab-basic" onclick="switchPlan('basic')">Basic</div>
+            <div class="matrix-tab" id="tab-pro" onclick="switchPlan('pro')">Pro</div>
+            <div class="matrix-tab" id="tab-premium" onclick="switchPlan('premium')">Premium</div>
+        </div>
+        <div class="matrix-body">
+            <div class="matrix-row">
+                <span>[■] VCPU CORES</span>
+                <span id="spec-core" style="color: var(--terminal-yellow);">3 Cores</span>
+            </div>
+            <div class="matrix-row">
+                <span>[■] VIRTUAL RAM</span>
+                <span id="spec-ram" style="color: var(--terminal-yellow);">4 GB</span>
+            </div>
+            <div class="matrix-row">
+                <span>[■] NVME ROM STORAGE</span>
+                <span id="spec-rom" style="color: var(--terminal-yellow);">45 GB</span>
+            </div>
+            
+            <div class="price-tag">
+                Cost: <span id="plan-cost">15,000</span> LDCoins / Month
+            </div>
+            <button class="btn-retro" style="margin-top:10px; border-color: var(--terminal-yellow);" onclick="purchasePlan()">REDEEM / RENEW SUBSCRIPTION</button>
+        </div>
+    </div>
+
+    <!-- Live Active Stream Emulator Output Window -->
+    <div class="section-header">
+        <span>🕹️ LIVE CLOUD EMULATOR ENVIRONMENT</span>
+    </div>
+    
+    <div class="emulator-screen" id="emu-display">
+        <span class="blink" style="color: #666;">[ SYSTEM IDLE - SELECT A REMOTE GAME ]</span>
+    </div>
+
+    <div style="text-align:center; margin-top: 10px;">
+        <span style="font-size: 1rem; color: #888;">Select Instance Payload:</span>
+        <div class="game-icon-row" style="justify-content: center;">
+            <div class="game-icon" title="Retro RPG" onclick="runGame('Pixel Quest 🛡️')">🛡️</div>
+            <div class="game-icon" title="Arcade Racer" onclick="runGame('Retro Grid Racer 🏎️')">🏎️</div>
+            <div class="game-icon" title="Platformer" onclick="runGame('Super Plumber Bros 🍄')">🍄</div>
+            <div class="game-icon" title="Cyber Arena" onclick="runGame('Neon Cyber Fighter 🥋')">🥋</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // State management
+    let coins = 90000;
+    let points = 1200;
+    let currentPlan = 'basic';
+    let activeDeviceCount = 1;
+
+    const planSpecs = {
+        basic: { cores: '3 Cores', ram: '4 GB', rom: '45 GB', cost: 15000 },
+        pro: { cores: '3 Cores', ram: '5.3 GB (+2)', rom: '45 GB', cost: 25000 },
+        premium: { cores: '3 Cores', ram: '5.3 GB (+4)', rom: '45 GB', cost: 35000 }
+    };
+
+    function updateDisplay() {
+        document.getElementById('coin-balance').innerText = coins.toLocaleString();
+        document.getElementById('points-balance').innerText = points.toLocaleString();
+    }
+
+    function topUp() {
+        coins += 10000;
+        alert("Simulated Transaction: 10,000 LDCoins added to your terminal stack.");
+        updateDisplay();
+    }
+
+    function claimPoints() {
+        points += 150;
+        alert("Daily tasks processed successfully! +150 points added.");
+        updateDisplay();
+    }
+
+    function switchPlan(planType) {
+        currentPlan = planType;
+        
+        // Update Tabs
+        document.querySelectorAll('.matrix-tab').forEach(tab => tab.classList.remove('active'));
+        document.getElementById(`tab-${planType}`).classList.add('active');
+
+        // Update Spec Labels
+        document.getElementById('spec-core').innerText = planSpecs[planType].cores;
+        document.getElementById('spec-ram').innerText = planSpecs[planType].ram;
+        document.getElementById('spec-rom').innerText = planSpecs[planType].rom;
+        document.getElementById('plan-cost').innerText = planSpecs[planType].cost.toLocaleString();
+    }
+
+    function purchasePlan() {
+        const cost = planSpecs[currentPlan].cost;
+        if (coins >= cost) {
+            coins -= cost;
+            updateDisplay();
+            alert(`Success! Successfully leased ${currentPlan.toUpperCase()} Cloud Architecture Rig.`);
+            deployNewDevice(currentPlan.toUpperCase());
+        } else {
+            alert("INSUFFICIENT FUNDS: Top up your terminal wallet stack with LDCoins.");
+        }
+    }
+
+    function deployNewDevice(name = "Custom Unit") {
+        if (name === "Custom Unit") {
+            alert("Please choose a Subscription Tier Plan from the matrix below to deploy customized cloud setups!");
+            return;
+        }
+        activeDeviceCount++;
+        const grid = document.querySelector('.device-grid');
+        const slot = document.getElementById('buy-device-slot');
+
+        const newBox = document.createElement('div');
+        newBox.className = "device-box active";
+        newBox.innerHTML = `
+            <div class="badge" style="background:var(--retro-blue);">LIVE</div>
+            <div style="font-size: 1.3rem; color: var(--terminal-yellow);">${name}</div>
+            <div style="font-size: 0.8rem; margin-top: 5px; color:#aaa;">Cloud Instance #${activeDeviceCount} Online</div>
+        `;
+        
+        grid.insertBefore(newBox, slot);
+    }
+
+    function runGame(gameName) {
+        const display = document.getElementById('emu-display');
+        display.innerHTML = `
+            <div style="color: var(--retro-pink); font-weight: bold; margin-bottom:5px;">CONNECTING TO CLOUD COMPUTE...</div>
+            <div style="font-size:1.1rem; color:#aaa; margin-bottom:8px;">[No local battery or hardware utilized]</div>
+            <div style="color: #fff; font-size:1.5rem;">STREAMING: ${gameName}</div>
+            <div class="blink" style="font-size: 0.9rem; color: var(--retro-blue); margin-top: 5px;">⬤ 24/7 PERSISTENT INSTANCE ACTIVE</div>
+        `;
+    }
+</script>
+
+</body>
+</html>
